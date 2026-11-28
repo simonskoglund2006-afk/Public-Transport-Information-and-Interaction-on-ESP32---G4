@@ -15,6 +15,10 @@ DEPARTURES = [
     ('12:25', '3', 'Centrum', 'On time'),
 ]
 
+Karlskorna = "Karlskrona"
+
+
+
 DEPARTURES_2 = {
     "Bergasa": [
         ("12:45", "1", "Centrum", "On time", "Train"),
