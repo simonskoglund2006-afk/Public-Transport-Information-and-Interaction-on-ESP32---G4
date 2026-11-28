@@ -19,15 +19,29 @@ class Departure_fetcher:
     def departures(self, origin:str): 
         '''This function forwards an id provided by the search_stop_id fuction to the load_data function in order to fetch departure data for a specific stop. Takes a string that gets forwarded to the search_stop_id fuction. Update'''
         relevant_departure_data = []
-        for index in self.data.values():
-            if index["stop_name"].lower() == origin.lower():
-                departure_data = self.load_data(index["stop_id"])
-                for inde in departure_data["departures"]:
-                    direction = inde["route"]["direction"]
-                    line = inde["route"]["designation"]
-                    time = inde["realtime"]
-                    transport = inde["route"]["transport_mode"]
-                    status = inde["canceled"]
-                    relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
-                return relevant_departure_data # returns relevant departure data
-        return None
+        stop_id = self.data[origin]
+        departure_data = self.load_data(stop_id)[:5]
+        for inde in departure_data["departures"]:
+            direction = inde["route"]["direction"]
+            line = inde["route"]["designation"]
+            time = inde["realtime"]
+            transport = inde["route"]["transport_mode"]
+            status = inde["canceled"]
+            relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
+        return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
+        
+        
+        ## OLD CODE
+        # relevant_departure_data = []
+        # for index in self.data.values():
+        #     if index["stop_name"].lower() == origin.lower():
+        #         departure_data = self.load_data(index["stop_id"])
+        #         for inde in departure_data["departures"]:
+        #             direction = inde["route"]["direction"]
+        #             line = inde["route"]["designation"]
+        #             time = inde["realtime"]
+        #             transport = inde["route"]["transport_mode"]
+        #             status = inde["canceled"]
+        #             relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
+        #         return relevant_departure_data # returns relevant departure data
+        # return None
