@@ -1,10 +1,9 @@
 class Departure_fetcher:
 
     '''This class contains fuctions used to fetch departure data from trafiklabb for a specific stop within karlskrona kommun'''
-    def __init__(self, stop_id:str):
+    def __init__(self):
         with open("secrets.txt", "r") as k:
             self.key = k.read()
-        self.stop_id = stop_id
 
     def load_data(self, id):
         '''This function takes an id that it uses to fetch stop data from the trafiklabb stop lookup api'''
@@ -16,10 +15,10 @@ class Departure_fetcher:
         print(text, "-", self.data[text])
     
 
-    def departures(self): 
+    def departures(self, stop_id:str): 
         '''This function forwards an id provided by the search_stop_id fuction to the load_data function in order to fetch departure data for a specific stop. Takes a string that gets forwarded to the search_stop_id fuction. Update'''
         relevant_departure_data = []
-        departure_data = self.load_data(self.stop_id)
+        departure_data = self.load_data(stop_id)
         for inde in departure_data["departures"][:5]:
             direction = inde["route"]["direction"]
             line = inde["route"]["designation"]
