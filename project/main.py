@@ -1,6 +1,8 @@
 import sys
 import time
 import network
+import json as jsn
+import requests
 from board_lvgl import start_board
 from debug_log import log
 from gui import GUI
