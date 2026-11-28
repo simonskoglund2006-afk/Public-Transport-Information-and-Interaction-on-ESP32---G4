@@ -32,22 +32,6 @@ class Departure_fetcher:
             print(relevant_departure_data)
         return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
         
-        
-        ## OLD CODE
-        # relevant_departure_data = []
-        # for index in self.data.values():
-        #     if index["stop_name"].lower() == origin.lower():
-        #         departure_data = self.load_data(index["stop_id"])
-        #         for inde in departure_data["departures"]:
-        #             direction = inde["route"]["direction"]
-        #             line = inde["route"]["designation"]
-        #             time = inde["realtime"]
-        #             transport = inde["route"]["transport_mode"]
-        #             status = inde["canceled"]
-        #             relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
-        #         return relevant_departure_data # returns relevant departure data
-        # return None
-
 def main():
     df = Departure_fetcher()
     df.departures("Kungsplan")
