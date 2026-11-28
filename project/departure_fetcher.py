@@ -5,7 +5,7 @@ class Departure_fetcher:
         with open("Karlskrona.json", encoding="utf-8") as f:
             self.data = jsn.load(f)
         with open("secrets.txt", "r") as k:
-            self.key = k
+            self.key = k.read()
 
     def load_data(self, id):
         '''This function takes an id that it uses to fetch stop data from the trafiklabb stop lookup api'''
@@ -21,14 +21,15 @@ class Departure_fetcher:
         '''This function forwards an id provided by the search_stop_id fuction to the load_data function in order to fetch departure data for a specific stop. Takes a string that gets forwarded to the search_stop_id fuction. Update'''
         relevant_departure_data = []
         stop_id = self.data[origin]
-        departure_data = self.load_data(stop_id)[:5]
-        for inde in departure_data["departures"]:
+        departure_data = self.load_data(stop_id)
+        for inde in departure_data["departures"][:5]:
             direction = inde["route"]["direction"]
             line = inde["route"]["designation"]
             time = inde["realtime"]
             transport = inde["route"]["transport_mode"]
             status = inde["canceled"]
             relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
+            print(relevant_departure_data)
         return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
         
         
