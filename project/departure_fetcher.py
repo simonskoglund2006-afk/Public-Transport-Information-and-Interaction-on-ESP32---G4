@@ -1,14 +1,15 @@
 class Departure_fetcher:
+
     '''This class contains fuctions used to fetch departure data from trafiklabb for a specific stop within karlskrona kommun'''
     def __init__(self):
         with open("Karlskrona.json", encoding="utf-8") as f:
-            self.data = self.jsn.load(f)
+            self.data = jsn.load(f)
         with open("secrets.txt", "r") as k:
             self.key = k
 
     def load_data(self, id):
         '''This function takes an id that it uses to fetch stop data from the trafiklabb stop lookup api'''
-        dp = self.jsn.loads(self.requests.get(f'https://realtime-api.trafiklab.se/v1/departures/{id}?key={self.key}').text)
+        dp = jsn.loads(requests.get(f'https://realtime-api.trafiklab.se/v1/departures/{id}?key={self.key}').text)
         return dp
     
     def print_data(self, text): 
@@ -48,7 +49,7 @@ class Departure_fetcher:
 
 def main():
     df = Departure_fetcher()
-    df.print_id(text="Kungsplan")
+    df.departures("Kungsplan")
 
 if __name__ == "__main__":
     main()
