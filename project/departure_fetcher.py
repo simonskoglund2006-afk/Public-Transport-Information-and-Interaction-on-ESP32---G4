@@ -11,10 +11,10 @@ class Departure_fetcher:
         dp = self.jsn.loads(self.requests.get(f'https://realtime-api.trafiklab.se/v1/departures/{id}?key={self.key}').text)
         return dp
     
-    def print_data(self, texte): 
+    def print_data(self, text): 
         '''Prints data in Karlskrona.json'''
-        print(self.data)
-        return
+        print(text, "-", self.data[text])
+    
 
     def departures(self, origin:str): 
         '''This function forwards an id provided by the search_stop_id fuction to the load_data function in order to fetch departure data for a specific stop. Takes a string that gets forwarded to the search_stop_id fuction. Update'''
@@ -45,3 +45,10 @@ class Departure_fetcher:
         #             relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
         #         return relevant_departure_data # returns relevant departure data
         # return None
+
+def main():
+    df = Departure_fetcher()
+    df.print_id(text="Kungsplan")
+
+if __name__ == "__main__":
+    main()
