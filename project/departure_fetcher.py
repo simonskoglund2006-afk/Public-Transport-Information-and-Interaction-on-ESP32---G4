@@ -1,4 +1,4 @@
-class Departure_fetcher:
+class Dep_fetcher:
 
     '''This class contains fuctions used to fetch departure data from trafiklabb for a specific stop within karlskrona kommun'''
     def __init__(self):
