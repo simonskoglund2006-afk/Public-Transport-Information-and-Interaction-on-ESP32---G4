@@ -28,9 +28,9 @@ def update_settings(current_settings, key, value):
     Updates the current settings with a new value for the specified key.
     """
     if key not in FACTORY_SETTINGS:
-        pass
+        return False
     elif _valid_value(key, value) == False:
-        pass
+        return False
     else:
         current_settings[key] = value
 
