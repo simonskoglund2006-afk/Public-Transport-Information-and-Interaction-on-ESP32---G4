@@ -7,7 +7,10 @@ from board_lvgl import start_board
 from debug_log import log
 from gui import GUI
 from secrets import WIFI_SSID, WIFI_PASSWORD
+import json
 
+with open('Karlskrona.json', "r") as f:
+    KARLSKRONA_JSON = json.load(f)
 # Placeholder data for now until I get the real data
 DEPARTURES = [
     ('12:05', '3', 'Bastasjo', 'On time'),                                                                               

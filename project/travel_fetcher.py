@@ -1,3 +1,4 @@
+import json as jsn 
 class travel_fetcher:
 
     '''This class contains fuctions used to fetch departure data from trafiklabb for a specific stop within karlskrona kommun'''
@@ -16,14 +17,9 @@ class travel_fetcher:
         
         data = jsn.loads(requests.get(f'https://realtime-api.trafiklab.se/v1/{mode}/{id}?key={self.key}').text)
         return data
-    
-    def print_data(self, text): 
-        '''Prints data in Karlskrona.json'''
-        print(text, "-", self.data[text])
-    
 
     def departures(self, stop_id:str): 
-        '''This function forwards an id provided by the search_stop_id fuction to the load_data function in order to fetch departure data for a specific stop. Takes a string that gets forwarded to the search_stop_id fuction. Update'''
+        '''Returns relevant departure data for a stop with the use of a provided stop id from trafiklabb'''
         relevant_departure_data = []
         departure_data = self.load_data(stop_id, "d")
         for inde in departure_data["departures"][:5]:
@@ -37,6 +33,7 @@ class travel_fetcher:
         return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
 
     def arrivals(self, stop_id:str):
+        '''Returns relevnt arrival data for a stop with the use of a provided stop id from trafiklabb'''
         relevant_arrival_data = []
         arrivals_data = self.load_data(stop_id, "a")
         for inde in arrivals_data["arrivals"]:

@@ -1,6 +1,7 @@
 import lvgl as lv
 import settings
 import network
+from main import KARLSKRONA_JSON
 
 MAX_RESULTS = 4      #temporarily
 
