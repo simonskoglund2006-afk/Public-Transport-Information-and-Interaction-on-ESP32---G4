@@ -37,26 +37,26 @@ def update_settings(current_settings, key, value):
 
 
 def set_default():
+    """
+    Sets a new default setting.
+    """
     default_settings.clear()
     default_settings.update(current_settings)
     with open("settings.json", "w") as f:
             json.dump(default_settings, f)
 
 
-def _valid_value(key, value):
+def _valid_value(key, value, karlskrona_stops):
     """
-    Checks if the provided key-value pair is valid.
+    Checks if the provided key-value pair is valid. A dict of all Karlskrona stops is needed (karlskrona_stops)
     """
     if key == "dark_mode":
-        if isinstance(value, bool):
-            return False
-    elif key == "transport_mode":
+        return isinstance(value, bool)
+    if key == "transport_mode":
         if value not in ["buss", "train", "boat", "all"]:
             return False
-    elif key == "selected_stop":
-        with open("Karlskrona.json", "r") as f:
-            stops = json.load(f)
-            if value not in stops:
-                return False
-    else:
         return True
+    if key == "selected_stop":
+        if value not in karlskrona_stops.value():
+                return False
+    return False
