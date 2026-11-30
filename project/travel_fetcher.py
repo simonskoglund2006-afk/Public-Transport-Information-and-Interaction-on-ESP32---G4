@@ -1,7 +1,8 @@
 import json as jsn 
+import requests
 class travel_fetcher:
 
-    '''This class contains fuctions used to fetch departure data from trafiklabb for a specific stop within karlskrona kommun'''
+    '''This class contains fuctions used to fetch travel data from trafiklabb for a specific stop'''
     def __init__(self):
         with open("secrets.txt", "r") as k:
             self.key = k.read()
@@ -27,7 +28,7 @@ class travel_fetcher:
             line = inde["route"]["designation"]
             time = inde["realtime"]
             transport = inde["route"]["transport_mode"]
-            status = inde["canceled"]
+            status = "Canceled" if inde["canceled"] else "On time"
             relevant_departure_data.append({"route_direction" : direction, "departure_time" : time, "transport_mode" : transport, "line" : line, "Canceled" : status})
             print(relevant_departure_data)
         return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data

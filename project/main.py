@@ -11,54 +11,10 @@ import json
 
 with open('Karlskrona.json', "r") as f:
     KARLSKRONA_JSON = json.load(f)
-# Placeholder data for now until I get the real data
-DEPARTURES = [
-    ('12:05', '3', 'Bastasjo', 'On time'),                                                                               
-    ('12:10', '1', 'Lyckeby', 'On time'),
-    ('12:14', '5', 'Nattraby', 'Delayed'),
-    ('12:20', '1', 'Salto', 'On time'),
-    ('12:25', '3', 'Centrum', 'On time'),
-]
-
-DEPARTURES_2 = {
-    "Bergasa": [
-        ("12:45", "1", "Centrum", "On time", "Train"),
-        ("12:52", "7", "Lyckeby", "Delayed", "Bus"),
-        ("13:05", "3", "Centrum", "On time", "Bus"),
-    ],
-    "Campus Grasvik": [
-        ("12:48", "1", "Centralstation", "On time", "Bus"),
-    ],
-}
-
-# Stops shown in the settings list, backend will replace these later
-STOPS = [
-    "Campus Grasvik",
-    "Karlskrona Centralstation",
-    "Ronneby",
-    "Lyckeby",
-    "Bergasa",
-    "Nattraby",
-]
-TRANSPORT_TYPES = ("All", "Bus", "Train", "Ferry")
-
-# Just for testing at the moment
-DEPARTURES_BY_STOP = {
-    "Campus Grasvik": [
-        ("12:45", "1", "Karlskrona C", "On time"),
-        ("12:52", "7", "Lyckeby", "Delayed"),
-    ],
-    "Karlskrona Centralstation": [
-        ("12:48", "1", "Campus Grasvik", "On time"),
-        ("13:05", "4", "Ronneby", "On time"),
-        ("13:10", "2", "Lyckeby", "Cancelled"),
-    ],
-}
-
 class Application:
     def __init__(self):
         self.display, self.touch, self.handler = start_board()
-        self.gui = GUI(DEPARTURES, STOPS, TRANSPORT_TYPES, DEPARTURES_2)
+        self.gui = GUI(KARLSKRONA_JSON)
         self.connect_wifi()
         self.gui.update_status()
         log("student application ready")
