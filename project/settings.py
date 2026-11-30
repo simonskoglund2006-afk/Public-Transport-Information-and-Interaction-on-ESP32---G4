@@ -2,7 +2,6 @@ import json
 
 
 FACTORY_SETTINGS = {"dark_mode": False, "selected_stop": "740000230", "transport_mode": "all"}
-VALID_KEYS = ["dark_mode", "selected_stop", "transport_mode"]
 
 
 def load():
@@ -58,5 +57,6 @@ def _valid_value(key, value, karlskrona_stops):
         return True
     if key == "selected_stop":
         if value not in karlskrona_stops.value():
-                return False
+            return False
+        return True
     return False
