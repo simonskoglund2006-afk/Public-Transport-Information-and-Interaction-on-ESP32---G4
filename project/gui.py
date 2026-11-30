@@ -268,16 +268,17 @@ class GUI:
             self.add_cell('No departures', 20, 118, track=True)
         for row, departure in enumerate(rows[:5]):
             y = 118 + row * 52
+            status = departure["Canceled"]
             color = None if status == 'On time' else 0xCC0000
             
-            dep_time = departure["departure_time"]
+            dep_time = departure["departure_time"][-8:-3]
             line = departure["line"]
             dest = departure["route_direction"]
-            status = departure["Canceled"]
             
             self.add_cell(dep_time, 20, y, track=True)
             self.add_cell(line, 130, y, track=True)
-            self.add_cell(self.to_ascii(dest), 250, y, track=True)
+            dest = dest[:12]+"..." if len(dest)>=12 else dest
+            self.add_cell(self.to_ascii(dest), 230, y, track=True)
             self.add_cell(status, 470, y, color, track=True)
 
    
@@ -326,7 +327,7 @@ class GUI:
     @staticmethod
     def to_ascii(text):
         'Plain-letter version of a name, so å/ä/ö can be searched as a/a/o'
-        table = {"å": "a", "ä": "a", "ö": "o", "Å": "A", "Ä": "A", "Ö": "O"}
+        table = {"å": "a", "ä": "a", "ö": "o", "ø":"o", "Å": "A", "Ä": "A", "Ö": "O", "Ø": "O","Æ": "AE" }
         return ''.join(table.get(ch, ch) for ch in text)
 
     def build_search(self):

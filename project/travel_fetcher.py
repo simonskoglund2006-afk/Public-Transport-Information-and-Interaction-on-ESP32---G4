@@ -40,6 +40,7 @@ class travel_fetcher:
         for inde in arrivals_data["arrivals"]:
             line = inde["route"]["designation"]
             time = inde["realtime"]
+            # 2026-12-10T15:15:15
             transport = inde["route"]["transport_mode"]
             relevant_arrival_data.append({"departure_time" : time, "transport_mode" : transport, "line" : line})
         return relevant_arrival_data if relevant_arrival_data != [] else None   # returns relevant departure data
