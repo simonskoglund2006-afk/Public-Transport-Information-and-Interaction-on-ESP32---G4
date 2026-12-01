@@ -30,6 +30,7 @@ KNAPPAR = [
     {"id": "Sök",  "x": 150, "y": 250, "w": 60, "h": 40}  # Sök/Välj
 ]
 
+
 aktuel_text = "" #Teksten som redan har tryckt av användaren
 Aktuel_knapp = None #Knapen som trycks på nu
 Antal_tryck = 0 #Hur många gånger aktuel kanpp har tryckts
@@ -44,12 +45,14 @@ def Hämta_aktuel_teken(): #Vissar och retunerar den bokstäven vi är på i nu 
     index = Antal_tryck % len(bokstäver) #Modulen % används för att få fram rätt bokstav vid antal tryk
     return bokstäver[index]
 
+
 def las_fast_tecken(): #Låsser fast den bokstäven som vi är insatt på
     global aktuel_text, Aktuel_knapp, Antal_tryck
     if Aktuel_knapp is not None:
         aktuel_text += Hämta_aktuel_teken()
         Aktuel_knapp = None
         Antal_tryck = 0
+
 
 def kolla_villke_knapp(touch_x, touch_y): #håller koll på villken knapp som trycks ner
     for knapp in KNAPPAR:
@@ -59,6 +62,7 @@ def kolla_villke_knapp(touch_x, touch_y): #håller koll på villken knapp som tr
         if inom_x and inom_y:
             return knapp["id"]
         return None #Om man tryker på skärmen men inte någon kanpp           
+
 
 def hantera_knapptryck(knapp_id): #sätter fast vad som ska hämtas beroende på villken knapp som tryckts
     global aktuel_text, Aktuel_knapp, Antal_tryck, Tid_från_senaste_tryck
