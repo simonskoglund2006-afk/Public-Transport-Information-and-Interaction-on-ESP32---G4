@@ -251,7 +251,7 @@ class GUI:
         wanted = TRANSPORT_TYPES[self.selected_type]
         
         rows = [r for r in self.departures
-                if wanted == 'ALL' or r["transport_mode"] == wanted]
+                if wanted == 'ALL' or wanted == r["transport_mode"]]
 
         if not rows:
             self.add_cell('No departures', 20, 118, track=True)
