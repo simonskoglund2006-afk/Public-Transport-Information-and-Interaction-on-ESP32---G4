@@ -12,6 +12,7 @@ except (OSError, ValueError) as e:
         "Sparre": "740031816",
         "Annebo": "740031796"
     }
+
 TRANSPORT_TYPES = ("ALL", "BUS", "TRAIN", "BOAT")
 
 MAX_RESULTS = 5

@@ -43,7 +43,6 @@ class Application:
 try:
     app = Application()
 except Exception as error:
-    # log("FATAL: %r" % (error,))
     sys.print_exception(error)
     show_error("FAILED: %r" % (error,))
     # raise

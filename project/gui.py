@@ -11,13 +11,8 @@ class GUI:
     def __init__(self):
         self.row_cells = []
         self.stop_buttons = []
-        
-        # self.default_settings = {
-        #     "dark_mode":False,
-        #     "selected_stop":"Karlskrona centralstation",
-        #     "transport_mode":"ALL"
-        #     }
         self.default_settings = settings.load()
+        
         d = self.default_settings
         self.dark = d["dark_mode"]
         self.selected_stop = d["selected_stop"]
@@ -28,7 +23,7 @@ class GUI:
         self.tf = tf.TravelFetcher()
         self.departures = []
         self.live_status = 'Waiting'
-        self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)
+        self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)        ### HERE
 
         self.last_error = ''
 
@@ -46,18 +41,9 @@ class GUI:
         'Gives a label the current text colour and remembers it for the dark mode button'
         label.set_style_text_color(lv.color_hex(self.text_colour()), 0)
         self.themed_labels.append(label)
-        return label
-
-    def make_label(self, parent, text, y_offset):     # add *font if neccessary, replace y_offset with *x,*y
-        'Creates a centered text label'
-        label = lv.label(parent)
-        label.set_text(text)
-        label.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(label)
-        label.align(lv.ALIGN.TOP_MID, 0, y_offset)
-
-        return label
-    def _make_label(self, 
+        # return label
+    
+    def make_label(self, 
         parent = None, 
         text: str = '', 
         align: tuple = (lv.ALIGN.CENTER, 0, 0),
@@ -70,7 +56,6 @@ class GUI:
         label.set_style_text_font(*font)
         if color is not None:
             label.set_style_text_color(color, 0)
-
         elif themed:
             self.themed(label)
         label.align(*align)
@@ -86,12 +71,16 @@ class GUI:
         lbl_font=(lv.font_montserrat_28,0),
         themed=False
     ):
+        """
+        Creates a button
+        """    
         btn = lv.button(parent)
         btn.set_size(*size)
         btn.align(*btn_align)
         btn.add_event_cb(event, lv.EVENT.CLICKED, None)
+
         if text is not None:
-            label = self._make_label(btn, text, lbl_align, lbl_font, themed)
+            label = self.make_label(btn, text, lbl_align, lbl_font, themed)
         return btn
 
     def make_divider(self, parent, y_offset, width=560):
@@ -107,9 +96,9 @@ class GUI:
 
         return line
 
-    def add_cell(self, text, x, y, color=None, track=False):
+    def add_cell(self, text, x, y, color=None, track=False):                                # replace with make_label
         'Adds one text cell to the departure screen (color=None follows dark/light mode)'
-        cell = lv.label(self.tile2)                                             # replace with make_label
+        cell = lv.label(self.tile2)                                             
         cell.set_text(text)
         cell.set_style_text_font(lv.font_montserrat_28, 0)
         cell.align(lv.ALIGN.TOP_LEFT, x, y)
@@ -130,21 +119,11 @@ class GUI:
             size=(50, 50),
             btn_align=(lv.ALIGN.TOP_RIGHT, -10, 5),
         )
-        # self.settings_btn = lv.button(self.tile2)                              # replace with *make_button
-        # self.settings_btn.set_size(50, 50)
-        # self.settings_btn.align(lv.ALIGN.TOP_RIGHT, -10, 5)
-        # self.settings_btn.add_event_cb(self.on_settings_clicked, lv.EVENT.CLICKED, None)
-
-        gear = self._make_label(
+        gear = self.make_label(
             parent=self.settings_btn,
             text=lv.SYMBOL.SETTINGS,
             themed=False
         )
-        # gear = lv.label(self.settings_btn)                                     # replace with make_label
-        # gear.set_text(lv.SYMBOL.SETTINGS)
-        # gear.set_style_text_font(lv.font_montserrat_28, 0)
-        # gear.center()
-    
         gear.update_layout()
         gear.set_style_transform_pivot_x(gear.get_width() // 2, 0)
         gear.set_style_transform_pivot_y(gear.get_height() // 2, 0)
@@ -152,10 +131,10 @@ class GUI:
     
     def drop_down(self):
         'Creating drop down'
-        heading = self._make_label(
+        heading = self.make_label(
             parent=self.tile3,
             text='Transport type',
-            align=(lv.ALIGN.TOP_LEFT, 390, 45), ### HERE
+            align=(lv.ALIGN.TOP_LEFT, 390, 45),
             themed=True,
             font=(lv.font_montserrat_20, 0)
         )
@@ -164,7 +143,7 @@ class GUI:
         self.type_dropdown.set_options('\n'.join(TRANSPORT_TYPES))
         self.type_dropdown.set_selected(self.selected_type)
         self.type_dropdown.set_width(190)
-        self.type_dropdown.align(lv.ALIGN.TOP_LEFT, 390, 77) ### HERE
+        self.type_dropdown.align(lv.ALIGN.TOP_LEFT, 390, 77)
         self.type_dropdown.add_event_cb(
             self.on_type_changed, lv.EVENT.VALUE_CHANGED, None)
 
@@ -182,7 +161,7 @@ class GUI:
             text='Save default',
             btn_align=(lv.ALIGN.TOP_LEFT, 390, 330)
         )
-        self.status_label = self._make_label(
+        self.status_label = self.make_label(
             parent=self.tile3,
             align=(lv.ALIGN.TOP_LEFT, 390, 390),
             themed=True
@@ -205,7 +184,7 @@ class GUI:
         self.type_dropdown.set_selected(self.selected_type)
         
         if d["dark_mode"] != self.dark:
-            self.on_dark_mode_clicked(None)      # flips the theme (it also redraws the rows)
+            self.on_dark_mode_clicked(None)
 
         self.search_box.set_text('')
         others = [n for n in self.stops if n != self.selected_stop]
@@ -239,7 +218,7 @@ class GUI:
             size=(190, 50),
             btn_align=(lv.ALIGN.TOP_LEFT, 390, 210),
         )
-        self.dark_mode_label = self._make_label(
+        self.dark_mode_label = self.make_label(
             parent=button,
             text='Dark mode',
             themed=False
@@ -275,7 +254,6 @@ class GUI:
         self.board_title.set_text(name) ####
         wanted = TRANSPORT_TYPES[self.selected_type]
         
-        ### filter unwanted types
         rows = [r for r in self.departures
                 if wanted == 'ALL' or r["transport_mode"] == wanted]
 
@@ -390,7 +368,7 @@ class GUI:
 
     def build_refresh(self):                                
         'Adds the refresh button and a status line on departure screen'
-        self.board_status = self._make_label(
+        self.board_status = self.make_label(
             parent=self.tile2,
             align=(lv.ALIGN.TOP_LEFT, 20, 358),
             color=lv.color_hex(0xCC0000)
@@ -427,12 +405,12 @@ class GUI:
 
     def build_status(self):
         'Adds the Wi-Fi live data status text on departure screen'
-        self.wifi_label = self._make_label(
+        self.wifi_label = self.make_label(
             parent=self.tile3,
             align=(lv.ALIGN.TOP_LEFT, 20, 350),
             themed=True
         )
-        self.live_label = self._make_label(
+        self.live_label = self.make_label(
             parent=self.tile3,
             align=(lv.ALIGN.TOP_LEFT, 20, 385),
             themed=True
@@ -453,34 +431,34 @@ class GUI:
         self.tileview = lv.tileview(lv.screen_active())
         self.tileview.set_size(600, 450)
         self.tileview.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
-        self.tileview.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
+        self.tileview.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
         self.tileview.set_style_bg_opa(lv.OPA.COVER, 0)
 
         self.tile1 = self.tileview.add_tile(0, 0, lv.DIR.RIGHT)
-        self.tile2 = self.tileview.add_tile(1, 0, lv.DIR.LEFT)
+        self.tile2 = self.tileview.add_tile(1, 0, lv.DIR.HOR)
         self.tile3 = self.tileview.add_tile(2, 0, lv.DIR.LEFT)
 
-        self.title_label = self._make_label(
+        self.title_label = self.make_label(
             parent=self.tile1, 
             text="Public Transport Information",
             align=(lv.ALIGN.TOP_MID, 0, 20)
         )
-        self.version_label = self._make_label(self.tile1, VERSION, align=(lv.ALIGN.TOP_MID, 0, 70))
-        self.group_label = self._make_label(self.tile1, "Group 4", (lv.ALIGN.TOP_MID, 0, 110))
-        self.names_label = self._make_label(
+        self.version_label = self.make_label(self.tile1, VERSION, align=(lv.ALIGN.TOP_MID, 0, 70))
+        self.group_label = self.make_label(self.tile1, "Group 4", (lv.ALIGN.TOP_MID, 0, 110))
+        self.names_label = self.make_label(
             parent=self.tile1,
             text="Albin Persson\nDaniel Ojog\nFelix Rudiger\nLucas Jonsson\nSimon Skoglund", 
             align=(lv.ALIGN.TOP_MID, 0, 150)
         )         #Unfortunally I can not find a way to write åäö :(
-        self.tile1.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
+        self.tile1.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
         self.tile1.set_style_bg_opa(lv.OPA.COVER, 0)
 
     def second_screen(self):
         'Configuration of second screen(departure screen)'
-        self.tile2.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
+        self.tile2.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
         self.tile2.set_style_bg_opa(lv.OPA.COVER, 0)
 
-        self.board_title = self._make_label(
+        self.board_title = self.make_label(
             parent=self.tile2,
             text='Departures',
             align=(lv.ALIGN.TOP_MID, 0 , 15),
@@ -503,7 +481,7 @@ class GUI:
 
     def third_screen(self):
         'Configuration of third screen(settings screen)'
-        self.tile3.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
+        self.tile3.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
         self.tile3.set_style_bg_opa(lv.OPA.COVER, 0)
         self.build_search()
         self.drop_down()
