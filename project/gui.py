@@ -1,5 +1,5 @@
 import lvgl as lv
-import travel_fetcher as df
+import travel_fetcher as tf
 import network
 
 MAX_RESULTS = 4      #temporarily
@@ -28,7 +28,7 @@ class GUI:
         self.karlskrona_stops = karlskrona_json
         self.stops = list(karlskrona_json)
 
-        self.df = df.travel_fetcher()
+        self.tf = tf.TravelFetcher()
         self.departures = []
         self.fetch = self.fetch_live
         self.live_status = 'Waiting'
@@ -66,13 +66,17 @@ class GUI:
         text: str = '', 
         align: tuple = (lv.ALIGN.CENTER, 0, 0),
         font: tuple = (lv.font_montserrat_28, 0),
-        themed: bool =True
+        themed: bool =True,
+        color = None
     ):
         # parent = self.current_tile if parent is None and self.current_tile is not None else parent
         label = lv.label(parent)
         label.set_text(text)
         label.set_style_text_font(*font)
-        if themed:
+        if color is not None:
+            label.set_style_text_color(color, 0)
+
+        elif themed:
             self.themed(label)
         label.align(*align)
         return label
@@ -81,20 +85,22 @@ class GUI:
         parent, 
         event,
         size=(50,50),
+        text=None,
         btn_align=(lv.ALIGN.TOP_LEFT,0,0),
         lbl_align=(lv.ALIGN.CENTER,0,0),
-        text=None,
         lbl_font=(lv.font_montserrat_28,0),
+        themed=False
     ):
         btn = lv.button(parent)
         btn.set_size(*size)
         btn.align(*btn_align)
         btn.add_event_cb(event, lv.EVENT.CLICKED, None)
-        if text != None:
-            label = lv.label(btn)                           ###### replace with make_label
-            label.set_text(text)
-            label.set_style_text_font(*lbl_font)
-            label.align(*lbl_align)
+        if text is not None:
+            label= self._make_label(btn, text, lbl_align, lbl_font, themed)
+            # label = lv.label(btn)                           ###### replace with make_label
+            # label.set_text(text)
+            # label.set_style_text_font(*lbl_font)
+            # label.align(*lbl_align)
         return btn
 
     def make_divider(self, parent, y_offset, width=560):
@@ -115,27 +121,38 @@ class GUI:
         cell = lv.label(self.tile2)                                             # replace with make_label
         cell.set_text(text)
         cell.set_style_text_font(lv.font_montserrat_28, 0)
+        cell.align(lv.ALIGN.TOP_LEFT, x, y)
         if color is None:
             cell.set_style_text_color(lv.color_hex(self.text_colour()), 0)
             if not track:
                 self.themed_labels.append(cell)
         else:
             cell.set_style_text_color(lv.color_hex(color), 0)
-        cell.align(lv.ALIGN.TOP_LEFT, x, y)
         if track:
             self.row_cells.append(cell)
 
     def add_setting_icon(self):
         'Adding a setting icon'
-        self.settings_btn = lv.button(self.tile2)                              # replace with *make_button
-        self.settings_btn.set_size(50, 50)
-        self.settings_btn.align(lv.ALIGN.TOP_RIGHT, -10, 5)
-        self.settings_btn.add_event_cb(self.on_settings_clicked, lv.EVENT.CLICKED, None)
-    
-        gear = lv.label(self.settings_btn)                                     # replace with make_label
-        gear.set_text(lv.SYMBOL.SETTINGS)
-        gear.set_style_text_font(lv.font_montserrat_28, 0)
-        gear.center()
+        self.settings_btn = self.make_button(
+            parent=self.tile2,
+            event=self.on_settings_clicked,
+            size=(50, 50),
+            btn_align=(lv.ALIGN.TOP_RIGHT, -10, 5),
+        )
+        # self.settings_btn = lv.button(self.tile2)                              # replace with *make_button
+        # self.settings_btn.set_size(50, 50)
+        # self.settings_btn.align(lv.ALIGN.TOP_RIGHT, -10, 5)
+        # self.settings_btn.add_event_cb(self.on_settings_clicked, lv.EVENT.CLICKED, None)
+
+        gear = self._make_label(
+            parent=self.settings_btn,
+            text=lv.SYMBOL.SETTINGS,
+            themed=False
+        )
+        # gear = lv.label(self.settings_btn)                                     # replace with make_label
+        # gear.set_text(lv.SYMBOL.SETTINGS)
+        # gear.set_style_text_font(lv.font_montserrat_28, 0)
+        # gear.center()
     
         gear.update_layout()
         gear.set_style_transform_pivot_x(gear.get_width() // 2, 0)
@@ -144,11 +161,17 @@ class GUI:
     
     def drop_down(self):
         'Creating drop down'
-        heading = lv.label(self.tile3)                                          # replace with make_label
-        heading.set_text('Transport type')
-        heading.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(heading)
-        heading.align(lv.ALIGN.TOP_LEFT, 390, 72)
+        heading = self._make_label(
+            parent=self.tile3,
+            text='Transport type',
+            align=(lv.ALIGN.TOP_LEFT, 390, 72),
+            themed=True
+        )
+        # heading = lv.label(self.tile3)                                          # replace with make_label
+        # heading.set_text('Transport type')
+        # heading.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.themed(heading)
+        # heading.align(lv.ALIGN.TOP_LEFT, 390, 72)
 
         self.type_dropdown = lv.dropdown(self.tile3)
         self.type_dropdown.set_options('\n'.join(self.transport_types))
@@ -165,20 +188,32 @@ class GUI:
 
     def save_button(self):
         'Creating save button'   
-        save = lv.button(self.tile3)                                # replace with *make_button
-        save.set_size(190, 50)
-        save.align(lv.ALIGN.TOP_LEFT, 390, 330)
-        save.add_event_cb(self.saving_settings, lv.EVENT.CLICKED, None)
+        save = self.make_button(
+            parent=self.tile3,
+            event=self.saving_settings,
+            size=(190, 50),
+            text='Save default',
+            btn_align=(lv.ALIGN.TOP_LEFT, 390, 330)
+        )
+        # save = lv.button(self.tile3)                                # replace with *make_button
+        # save.set_size(190, 50)
+        # save.align(lv.ALIGN.TOP_LEFT, 390, 330)
+        # save.add_event_cb(self.saving_settings, lv.EVENT.CLICKED, None)
 
-        save_label = lv.label(save)
-        save_label.set_text('Save default')
-        save_label.center()
+        # save_label = lv.label(save)
+        # save_label.set_text('Save default')
+        # save_label.center()
 
-        self.status_label = lv.label(self.tile3)                        # replace with make_label
-        self.status_label.set_text('')
-        self.status_label.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(self.status_label)
-        self.status_label.align(lv.ALIGN.TOP_LEFT, 390, 390)
+        self.status_label = self._make_label(
+            parent=self.tile3,
+            align=(lv.ALIGN.TOP_LEFT, 390, 390),
+            themed=True
+        )
+        # self.status_label = lv.label(self.tile3)                        # replace with make_label
+        # self.status_label.set_text('')
+        # self.status_label.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.themed(self.status_label)
+        # self.status_label.align(lv.ALIGN.TOP_LEFT, 390, 390)
 
     def saving_settings(self, _event):
         'Saving current settings'
@@ -203,18 +238,29 @@ class GUI:
         self.search_box.set_text('')
         others = [n for n in self.stops if n != self.selected_stop]
         self.show_stops([self.selected_stop] + others)
-        self.draw_rows()
+        
+        self.departures=[]
+        self.refresh_departures()
+
+        # self.draw_rows()
         self.status_label.set_text('Restored')
 
     def build_restore_button(self):
         'Adds a button that restore the saved dafault settings'
-        restore = lv.button(self.tile3)                                     # replace with *make_button
-        restore.set_size(190, 50)
-        restore.align(lv.ALIGN.TOP_LEFT, 390, 270)
-        restore.add_event_cb(self.on_restore_clicked, lv.EVENT.CLICKED, None)
-        label = lv.label(restore)
-        label.set_text('Restore')
-        label.center()
+        restore = self.make_button(
+            parent=self.tile3,
+            event=self.on_restore_clicked,
+            text='Restore',
+            size=(190, 50),
+            btn_align=(lv.ALIGN.TOP_LEFT, 390, 270)
+        )
+        # restore = lv.button(self.tile3)                                     # replace with *make_button
+        # restore.set_size(190, 50)
+        # restore.align(lv.ALIGN.TOP_LEFT, 390, 270)
+        # restore.add_event_cb(self.on_restore_clicked, lv.EVENT.CLICKED, None)
+        # label = lv.label(restore)
+        # label.set_text('Restore')
+        # label.center()
 
     def on_restore_clicked(self, _event):
         'Runs the restore when the button is tapped'
@@ -222,13 +268,24 @@ class GUI:
 
     def build_dark_mode_button(self):
         'Adds a button on the settings screen that switches between dark and light mode'
-        button = lv.button(self.tile3)                                              # replace with *make_button
-        button.set_size(190, 50)
-        button.align(lv.ALIGN.TOP_LEFT, 390, 210)
-        button.add_event_cb(self.on_dark_mode_clicked, lv.EVENT.CLICKED, None)
-        self.dark_mode_label = lv.label(button)                                     # replace with make_label
-        self.dark_mode_label.set_text('Dark mode')
-        self.dark_mode_label.center()
+        button = self.make_button(
+            parent=self.tile3,
+            event=self.on_dark_mode_clicked,
+            size=(190, 50),
+            btn_align=(lv.ALIGN.TOP_LEFT, 390, 210),
+        )
+        # button = lv.button(self.tile3)                                              # replace with *make_button
+        # button.set_size(190, 50)
+        # button.align(lv.ALIGN.TOP_LEFT, 390, 210)
+        # button.add_event_cb(self.on_dark_mode_clicked, lv.EVENT.CLICKED, None)
+        self.dark_mode_label = self._make_label(
+            parent=button,
+            text='Dark mode',
+            themed=False
+        )
+        # lv.label(button)                                     # replace with make_label
+        # self.dark_mode_label.set_text('Dark mode')
+        # self.dark_mode_label.center()
 
     def on_dark_mode_clicked(self, _event):
         'Flips between black background/white text and white background/black text'
@@ -268,27 +325,26 @@ class GUI:
             self.add_cell('No departures', 20, 118, track=True)
         for row, departure in enumerate(rows[:5]):
             y = 118 + row * 52
-            status = departure["Canceled"]
-            color = None if status == 'On time' else 0xCC0000
+            status = "Canceled" if departure["canceled"] else "On time"
+            status_color = None if status == 'On time' else 0xCC0000
             
             dep_time = departure["departure_time"][-8:-3]
-            line = departure["line"]
-            dest = departure["route_direction"]
+            line = departure["line"] or "-"
+            dest = departure["route_direction"] or ""
             
             self.add_cell(dep_time, 20, y, track=True)
             self.add_cell(line, 130, y, track=True)
             dest = dest[:12]+"..." if len(dest)>=12 else dest
             self.add_cell(self.to_ascii(dest), 230, y, track=True)
-            self.add_cell(status, 470, y, color, track=True)
+            self.add_cell(status, 470, y, status_color, track=True)
 
    
-    def show_stops(self, indexes):
+    def show_stops(self, matches: list):
         'Replace the stop button on tile 3 with one button per given stop'
-        for _index, button in self.stop_buttons:
+        for _name, button in self.stop_buttons:
             button.delete()
         self.stop_buttons = []
 
-        matches = indexes
         for row, name in enumerate(matches[:MAX_RESULTS]):
             button = self.make_button(
                 parent=self.tile3,
@@ -318,7 +374,7 @@ class GUI:
     def fetch_live(self, name):
         'List of departure tuples for a stop name, or None if it fails'
         try:
-            return self.df.departures(self.karlskrona_stops[name])
+            return self.tf.departures(self.karlskrona_stops[name])
         except Exception as e:
             print('fetch failed:', e)
             self.last_error = str(e)
@@ -350,11 +406,20 @@ class GUI:
 
     def on_search_changed(self, _event):
         'Shows the stops whose name contains the typed text'
-        query = self.to_ascii(self.search_box.get_text()).lower()
-        matches = [name for name in self.stops
-            if query in self.to_ascii(name).lower()]
+        matches = self.nearest_match(self.stops, self.search_box.get_text())
         self.show_stops(matches)
         self.keyboard.move_foreground()
+    
+    @staticmethod
+    def nearest_match(lst: list, query: str):
+        q = query.lower()
+        while True:
+            starts = [n for n in lst if n.lower().startswith(q)]
+            contains = [n for n in lst if q in n.lower() and n not in starts]
+            matches = starts + contains
+            if matches or len(q) <= 1:
+                return matches 
+            q = q[:-1]
 
     def on_search_focused(self, _event):
         'Opens the keyboard when the search box is tapped'
@@ -367,19 +432,30 @@ class GUI:
 
     def build_refresh(self):                                
         'Adds the refresh button and a status line on departure screen'
-        self.board_status = lv.label(self.tile2)                       # replace with make_label
-        self.board_status.set_text('')
-        self.board_status.set_style_text_font(lv.font_montserrat_28, 0)
-        self.board_status.set_style_text_color(lv.color_hex(0xCC0000), 0)
-        self.board_status.align(lv.ALIGN.TOP_LEFT, 20, 358)
-
-        button = lv.button(self.tile2)                                 # replace with *make_button
-        button.set_size(150, 44)
-        button.align(lv.ALIGN.BOTTOM_RIGHT, -10, -6)
-        button.add_event_cb(self.on_refresh_clicked, lv.EVENT.CLICKED, None)
-        label = lv.label(button)                                       # replace with make_label
-        label.set_text('Refresh')
-        label.center()
+        self.board_status = self._make_label(
+            parent=self.tile2,
+            align=(lv.ALIGN.TOP_LEFT, 20, 358),
+            color=lv.color_hex(0xCC0000)
+        )
+        # self.board_status = lv.label(self.tile2)                       # replace with make_label
+        # self.board_status.set_text('')
+        # self.board_status.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.board_status.set_style_text_color(lv.color_hex(0xCC0000), 0)
+        # self.board_status.align(lv.ALIGN.TOP_LEFT, 20, 358)
+        button = self.make_button(
+            parent=self.tile2,
+            event=self.on_refresh_clicked,
+            size=(150, 44),
+            text='Refresh',
+            btn_align=(lv.ALIGN.BOTTOM_RIGHT, -10, -6)
+        )
+        # button = lv.button(self.tile2)                                 # replace with *make_button
+        # button.set_size(150, 44)
+        # button.align(lv.ALIGN.BOTTOM_RIGHT, -10, -6)
+        # button.add_event_cb(self.on_refresh_clicked, lv.EVENT.CLICKED, None)
+        # label = lv.label(button)                                       # replace with make_label
+        # label.set_text('Refresh')
+        # label.center()
 
     def on_refresh_clicked(self, _event):
         'Runs a manual refresh when the button is pressed (please dont spam the button)'
@@ -408,15 +484,24 @@ class GUI:
 
     def build_status(self):
         'Adds the Wi-Fi live data status text on departure screen'
-        self.wifi_label = lv.label(self.tile3)                                  # replace with make_label
-        self.wifi_label.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(self.wifi_label)
-        self.wifi_label.align(lv.ALIGN.TOP_LEFT, 20, 350)
-
-        self.live_label = lv.label(self.tile3)
-        self.live_label.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(self.live_label)
-        self.live_label.align(lv.ALIGN.TOP_LEFT, 20, 385)
+        self.wifi_label = self._make_label(
+            parent=self.tile3,
+            align=(lv.ALIGN.TOP_LEFT, 20, 350),
+            themed=True
+        )
+        # self.wifi_label = lv.label(self.tile3)                                  # replace with make_label
+        # self.wifi_label.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.themed(self.wifi_label)
+        # self.wifi_label.align(lv.ALIGN.TOP_LEFT, 20, 350)
+        self.live_label = self._make_label(
+            parent=self.tile3,
+            align=(lv.ALIGN.TOP_LEFT, 20, 385),
+            themed=True
+        )
+        # self.live_label = lv.label(self.tile3)
+        # self.live_label.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.themed(self.live_label)
+        # self.live_label.align(lv.ALIGN.TOP_LEFT, 20, 385)
 
     def update_status(self):
         'Refreshes the Wi-Fi and live data text'
@@ -453,11 +538,17 @@ class GUI:
         self.tile2.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
         self.tile2.set_style_bg_opa(lv.OPA.COVER, 0)
 
-        self.board_title = lv.label(self.tile2)                         # replace with make_label
-        self.board_title.set_text('Departures')
-        self.board_title.set_style_text_font(lv.font_montserrat_28, 0)
-        self.themed(self.board_title)
-        self.board_title.align(lv.ALIGN.TOP_MID, 0 , 15)
+        self.board_title = self._make_label(
+            parent=self.tile2,
+            text='Departures',
+            align=(lv.ALIGN.TOP_MID, 0 , 15),
+            themed=True
+        )
+        # self.board_title = lv.label(self.tile2)                         # replace with make_label
+        # self.board_title.set_text('Departures')
+        # self.board_title.set_style_text_font(lv.font_montserrat_28, 0)
+        # self.themed(self.board_title)
+        # self.board_title.align(lv.ALIGN.TOP_MID, 0 , 15)
         self.make_divider(self.tile2, 60)
 
         self.add_cell('Time', 20, 72)
