@@ -392,13 +392,13 @@ class GUI:
             lv.refr_now(None)
             rows = self.fetch_live(name)
             if rows is None:
-                self.live_status = "Failure"
-                # self.board_status.set_text("Update failed")
-                self.board_status.set_text("Failed: " + self.last_error[:28])
+                self.live_status = 'Failure'
+                # self.board_status.set_text('Update failed')
+                self.board_status.set_text('Live data: Failed ' + self.last_error[:28])
             else:
                 self.departures = rows
-                self.live_status = "Looking good"
-                self.board_status.set_text("")
+                self.live_status = 'Live data: Looking good'
+                self.board_status.set_text('')
         self.draw_rows()
         self.update_status()
 
