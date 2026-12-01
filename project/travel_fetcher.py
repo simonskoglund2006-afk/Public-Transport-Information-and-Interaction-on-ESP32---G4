@@ -27,8 +27,8 @@ class TravelFetcher:
         return data
 
     def departures(self, stop_id:str):
-        """Returns relevant departure data for a stop with the
-        use of a provided stop id from trafiklabb
+        """Returns relevant departure data for a stop
+        provided a stop id by fetching from trafiklab
         """
         relevant_departure_data = []
         departure_data = self.load_data(stop_id)

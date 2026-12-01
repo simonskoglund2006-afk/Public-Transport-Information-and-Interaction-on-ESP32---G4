@@ -94,7 +94,7 @@ class GUI:
 
         return line
 
-    def add_cell(self, text, x, y, color=None, track=False):                                # replace with make_label
+    def add_cell(self, text, x, y, color=None, track=False):
         """Adds one text cell to the departure screen (color=None follows dark/light mode)"""
         cell = lv.label(self.tile2)                                             
         cell.set_text(text)
@@ -126,7 +126,7 @@ class GUI:
         gear.set_style_transform_pivot_x(gear.get_width() // 2, 0)
         gear.set_style_transform_pivot_y(gear.get_height() // 2, 0)
         gear.set_style_transform_scale(380, 0)
-    
+
     def drop_down(self):
         """Creating drop down"""
         heading = self.make_label(
@@ -270,7 +270,7 @@ class GUI:
             self.add_cell(self.to_ascii(dest), 230, y, track=True)
             self.add_cell(status, 470, y, status_color, track=True)
 
-   
+
     def show_stops(self, matches: list):
         """Replace the stop button on tile 3 with one button per given stop"""
         for _name, button in self.stop_buttons:
@@ -323,7 +323,7 @@ class GUI:
         self.search_box.set_one_line(True)
         self.search_box.set_placeholder_text("Search stops")
         self.search_box.set_size(340, 46)
-        self.search_box.align(lv.ALIGN.TOP_LEFT, 20, 25) ### HERE 
+        self.search_box.align(lv.ALIGN.TOP_LEFT, 20, 25)
         self.search_box.add_event_cb(self.on_search_changed, lv.EVENT.VALUE_CHANGED, None)
         self.search_box.add_event_cb(self.on_search_focused, lv.EVENT.FOCUSED, None)
         self.search_box.add_event_cb(self.on_search_focused, lv.EVENT.CLICKED, None) 
@@ -356,13 +356,13 @@ class GUI:
     def on_search_focused(self, _event):
         """Opens the keyboard when the search box is tapped"""
         self.keyboard.remove_flag(lv.obj.FLAG.HIDDEN)
-        self.keyboard.move_foreground()                          
+        self.keyboard.move_foreground()
 
     def on_keyboard_done(self, _event):
         """Hides the keyboard when the user taps the tick or close key"""
         self.keyboard.add_flag(lv.obj.FLAG.HIDDEN)
 
-    def build_refresh(self):                                
+    def build_refresh(self):
         """Adds the refresh button and a status line on departure screen"""
         self.board_status = self.make_label(
             parent=self.tile2,
@@ -393,7 +393,6 @@ class GUI:
             rows = self.fetch_live(name)
             if rows is None:
                 self.live_status = 'Failure'
-                # self.board_status.set_text('Update failed')
                 self.board_status.set_text('Live data: Failed ' + self.last_error[:28])
             else:
                 self.departures = rows
@@ -425,7 +424,7 @@ class GUI:
         """Refreshes the departures automatically every 60 seconds"""
         self.refresh_departures()
     
-    def first_screen(self):                                     # replace much of this with *config 
+    def first_screen(self):
         """Configuration of first screen"""
         self.tileview = lv.tileview(lv.screen_active())
         self.tileview.set_size(600, 450)
