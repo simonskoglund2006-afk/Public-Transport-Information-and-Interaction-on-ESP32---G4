@@ -4,8 +4,9 @@ from config import KARLSKRONA_JSON, TRANSPORT_TYPES, FACTORY_SETTINGS
 
 def load():
     """
-    Loads stored settings from settings.json and creates a global variable current_settings. 
-    If no file is found a new one created with the default settings.
+    Loads stored settings from settings.json and creates a global variable
+    current_settings. If no file is found a new one
+    created with the default settings.
     """
     try:
         with open("settings.json", "r") as f:
@@ -37,6 +38,7 @@ def is_valid(settings):
     """
         Checks if the current settings are valid
     """
+
     return (
         isinstance(settings, dict)
         and set(settings) == set(FACTORY_SETTINGS)
