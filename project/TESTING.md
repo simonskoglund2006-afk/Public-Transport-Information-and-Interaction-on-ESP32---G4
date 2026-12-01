@@ -16,8 +16,11 @@ We have only used manual testing for this project as we are all more familiar wi
 
 
 # travel_fetcher.py
-    Tested the load_data() by calling the function with a handful of different stop_ids and printing out the data it returned into a terminal. The data was then double checked with other sources and by making the api call manually in a browser.
-    Tested the departures() function by iterating through each departure and extracted the desired values from raw data provided through the load_data() into a list called relevant_departure_data. The list was then printed into a terminal where we double checked it with the raw data.
+    Tested the load_data() by calling the function with a handful of different stop_ids and printing
+    out the data it returned into a terminal. The data was then double checked with other sources and by making the api call
+    manually in a browser. Tested the departures() function by iterating through each departure and extracted the desired values
+    from raw data provided through the load_data() into a list called relevant_departure_data. The list was then printed into a 
+    terminal where we double checked it with the raw data.
 
 
 ### Integration Testing (Fileopening)
