@@ -24,7 +24,9 @@ class TravelFetcher:
         return data
 
     def departures(self, stop_id:str): 
-        """Returns relevant departure data for a stop with the use of a provided stop id from trafiklabb"""
+        """Returns relevant departure data for a stop
+        provided a stop id by fetching from trafiklab
+        """
         relevant_departure_data = []
         departure_data = self.load_data(stop_id, "d")
         for inde in departure_data["departures"]:
@@ -41,18 +43,4 @@ class TravelFetcher:
                 "canceled" : status
             })
             print(relevant_departure_data)
-        return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
-
-    def arrivals(self, stop_id:str):
-        """Returns relevant arrival data for a stop with the use of a provided stop id from trafiklabb"""
-        relevant_arrival_data = []
-        arrivals_data = self.load_data(stop_id, "a")
-        for inde in arrivals_data["arrivals"]:
-            line = inde["route"]["designation"]
-            time = inde["realtime"]
-            transport = inde["route"]["transport_mode"]
-            relevant_arrival_data.append({"departure_time" : time, "transport_mode" : transport, "line" : line})
-        return relevant_arrival_data if relevant_arrival_data != [] else None   # returns relevant departure data
-
-    # def line_lookup(self, trip_id:str):
-    #    data = jsn.loads(request.get(https://realtime-api.trafiklab.se/v1/trips/{trip_id}/{start_date}?key={self.key}))
+        return relevant_departure_data if relevant_departure_data != [] else None
