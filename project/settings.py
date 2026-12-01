@@ -1,5 +1,6 @@
-from config import KARLSKRONA_JSON, TRANSPORT_TYPES, FACTORY_SETTINGS
 import json
+from config import KARLSKRONA_JSON, TRANSPORT_TYPES, FACTORY_SETTINGS
+
 
 def load():
     """
@@ -17,6 +18,7 @@ def load():
     save(settings)
     return settings
 
+
 def save(current_settings):                         ### needs VALUECHECKING
     """
         Sets current settings to default settings.
@@ -29,6 +31,7 @@ def save(current_settings):                         ### needs VALUECHECKING
         return True
     except (OSError):
         return False
+
 
 def is_valid(settings):
     """
