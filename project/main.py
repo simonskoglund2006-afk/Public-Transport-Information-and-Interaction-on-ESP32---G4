@@ -6,6 +6,7 @@ from board_lvgl import start_board
 from debug_log import log
 from gui import GUI
 
+
 def show_error(text):
     import lvgl as lv
     label = lv.label(lv.screen_active())
@@ -17,6 +18,7 @@ def show_error(text):
         label.set_long_mode(lv.label.LONG.WRAP)
     except Exception:
         pass
+
 
 class Application:
     def __init__(self):
@@ -39,7 +41,6 @@ class Application:
             time.sleep_ms(250)
         log("Wi-Fi connected" if station.isconnected()
             else "Wi-Fi could not connect (timeout)")
-
 
 
 try:
