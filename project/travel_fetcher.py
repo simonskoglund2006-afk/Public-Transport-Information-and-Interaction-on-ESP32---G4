@@ -3,7 +3,6 @@ import requests
 from secrets import API_KEY
 
 class TravelFetcher:
-
     '''This class contains fuctions used to fetch travel data from trafiklabb for a specific stop'''
     def __init__(self):
         self.key = API_KEY

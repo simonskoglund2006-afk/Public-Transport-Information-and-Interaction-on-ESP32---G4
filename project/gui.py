@@ -2,37 +2,31 @@ import lvgl as lv
 import travel_fetcher as tf
 import settings
 import network
-
-
-MAX_RESULTS = 5      #temporarily
+from config import TRANSPORT_TYPES, KARLSKRONA_JSON, MAX_RESULTS
 
 VERSION = "V3.2"
 
 class GUI:
     'Builds and handles all screens on the display'
-    def __init__(self, karlskrona_json):
+    def __init__(self):
         self.row_cells = []
         self.stop_buttons = []
-    
-        self.transport_types = ("ALL", "BUS", "TRAIN", "BOAT")
-
-        self.default_settings = {
-            "dark_mode":False,
-            "selected_stop":"Karlskrona centralstation",
-            "transport_mode":"ALL"
-            }
-    
+        
+        # self.default_settings = {
+        #     "dark_mode":False,
+        #     "selected_stop":"Karlskrona centralstation",
+        #     "transport_mode":"ALL"
+        #     }
+        self.default_settings = settings.load()
         d = self.default_settings
         self.dark = d["dark_mode"]
         self.selected_stop = d["selected_stop"]
-        self.selected_type = self.transport_types.index(d["transport_mode"])
+        self.selected_type = TRANSPORT_TYPES.index(d["transport_mode"])
 
-        self.karlskrona_stops = karlskrona_json
-        self.stops = sorted(list(karlskrona_json))
+        self.stops = sorted(list(KARLSKRONA_JSON))
 
         self.tf = tf.TravelFetcher()
         self.departures = []
-        self.fetch = self.fetch_live
         self.live_status = 'Waiting'
         self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)
 
@@ -71,7 +65,6 @@ class GUI:
         themed: bool = True,
         color = None
     ):
-        # parent = self.current_tile if parent is None and self.current_tile is not None else parent
         label = lv.label(parent)
         label.set_text(text)
         label.set_style_text_font(*font)
@@ -98,11 +91,7 @@ class GUI:
         btn.align(*btn_align)
         btn.add_event_cb(event, lv.EVENT.CLICKED, None)
         if text is not None:
-            label= self._make_label(btn, text, lbl_align, lbl_font, themed)
-            # label = lv.label(btn)                           ###### replace with make_label
-            # label.set_text(text)
-            # label.set_style_text_font(*lbl_font)
-            # label.align(*lbl_align)
+            label = self._make_label(btn, text, lbl_align, lbl_font, themed)
         return btn
 
     def make_divider(self, parent, y_offset, width=560):
@@ -172,7 +161,7 @@ class GUI:
         )
 
         self.type_dropdown = lv.dropdown(self.tile3)
-        self.type_dropdown.set_options('\n'.join(self.transport_types))
+        self.type_dropdown.set_options('\n'.join(TRANSPORT_TYPES))
         self.type_dropdown.set_selected(self.selected_type)
         self.type_dropdown.set_width(190)
         self.type_dropdown.align(lv.ALIGN.TOP_LEFT, 390, 77) ### HERE
@@ -201,19 +190,18 @@ class GUI:
 
     def saving_settings(self, _event):
         'Saving current settings'
-        self.default_settings = {
-        "selected_stop": self.selected_stop,
-        "transport_mode": self.transport_types[self.selected_type],
-        "dark_mode": self.dark,
-        }
-        ok = True
-        self.status_label.set_text('Saved' if ok else 'Save failed')
+        success = settings.save({
+            "selected_stop": self.selected_stop,
+            "transport_mode": TRANSPORT_TYPES[self.selected_type],
+            "dark_mode": self.dark,
+        })
+        self.status_label.set_text('Saved' if success else 'Save failed')
 
     def reset_settings(self):
         'Resetting settings back to default'
-        d = self.default_settings
+        d = settings.load()
         self.selected_stop = d["selected_stop"]
-        self.selected_type = self.transport_types.index(d["transport_mode"])
+        self.selected_type = TRANSPORT_TYPES.index(d["transport_mode"])
         self.type_dropdown.set_selected(self.selected_type)
         
         if d["dark_mode"] != self.dark:
@@ -285,7 +273,7 @@ class GUI:
 
         name = self.selected_stop
         self.board_title.set_text(name) ####
-        wanted = self.transport_types[self.selected_type]
+        wanted = TRANSPORT_TYPES[self.selected_type]
         
         ### filter unwanted types
         rows = [r for r in self.departures
@@ -343,7 +331,7 @@ class GUI:
     def fetch_live(self, name):
         'List of departure tuples for a stop name, or None if it fails'
         try:
-            return self.tf.departures(self.karlskrona_stops[name])
+            return self.tf.departures(KARLSKRONA_JSON[name])
         except Exception as e:
             print('fetch failed:', e)
             self.last_error = str(e)
@@ -422,21 +410,18 @@ class GUI:
     def refresh_departures(self):
         'Fetches fresh departures for the selected stop and redraws the board'
         name = self.selected_stop
-        if self.fetch is None:
-            self.live_status = 'Demo data'
-            self.board_status.set_text('')
+        
+        self.board_status.set_text('Loading...')
+        lv.refr_now(None)
+        rows = self.fetch_live(name)
+        if rows is None:
+            self.live_status = 'Failure'
+            # self.board_status.set_text('Update failed')
+            self.board_status.set_text('Failed: ' + self.last_error[:28])
         else:
-            self.board_status.set_text('Loading...')
-            lv.refr_now(None)
-            rows = self.fetch(name)
-            if rows is None:
-                self.live_status = 'Failure'
-                # self.board_status.set_text('Update failed')
-                self.board_status.set_text('Failed: ' + self.last_error[:28])
-            else:
-                self.departures = rows
-                self.live_status = 'Looking good'
-                self.board_status.set_text('')
+            self.departures = rows
+            self.live_status = 'Looking good'
+            self.board_status.set_text('')
         self.draw_rows()
         self.update_status()
 
@@ -476,27 +461,17 @@ class GUI:
         self.tile3 = self.tileview.add_tile(2, 0, lv.DIR.LEFT)
 
         self.title_label = self._make_label(
-            parent=self.tile1,
-            text= "Public Transport Information", 
-            align=(lv.ALIGN.TOP_MID, 0, 20))
-        self.version_label = self._make_label(
-            parent=self.tile1,
-            text=VERSION,
-            align=(lv.ALIGN.TOP_MID, 0, 70))
-        self.group_label = self._make_label(
             parent=self.tile1, 
-            text="Group 4", 
-            align=(lv.ALIGN.TOP_MID, 0, 110))
+            text="Public Transport Information",
+            align=(lv.ALIGN.TOP_MID, 0, 20)
+        )
+        self.version_label = self._make_label(self.tile1, VERSION, align=(lv.ALIGN.TOP_MID, 0, 70))
+        self.group_label = self._make_label(self.tile1, "Group 4", (lv.ALIGN.TOP_MID, 0, 110))
         self.names_label = self._make_label(
             parent=self.tile1,
             text="Albin Persson\nDaniel Ojog\nFelix Rudiger\nLucas Jonsson\nSimon Skoglund", 
-            align=(lv.ALIGN.TOP_MID, 0, 150))         #Unfortunally I can not find a way to write åäö :(
-        
-        # self.title_label = self.make_label(self.tile1, "Public Transport Information", 20)
-        # self.version_label = self.make_label(self.tile1, VERSION, 70)
-        # self.group_label = self.make_label(self.tile1, "Group 4", 110)
-        # self.names_label = self.make_label(self.tile1, "Albin Persson\nDaniel Ojog\nFelix Rudiger\nLucas Jonsson\nSimon Skoglund", 150)         #Unfortunally I can not find a way to write åäö :(
-
+            align=(lv.ALIGN.TOP_MID, 0, 150)
+        )         #Unfortunally I can not find a way to write åäö :(
         self.tile1.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
         self.tile1.set_style_bg_opa(lv.OPA.COVER, 0)
 

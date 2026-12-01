@@ -1,19 +1,27 @@
 import sys
 import time
 import network
-import json as jsn
+from secrets import WIFI_SSID, WIFI_PASSWORD
 from board_lvgl import start_board
 from debug_log import log
 from gui import GUI
-from secrets import WIFI_SSID, WIFI_PASSWORD
-import json
 
-with open('Karlskrona.json', "r") as f:
-    KARLSKRONA_JSON = json.load(f)
+def show_error(text):
+    import lvgl as lv
+    label = lv.label(lv.screen_active())
+    label.set_text(text[:300])                      # text first, so something always shows
+    label.set_style_text_color(lv.color_hex(0xFF0000), 0)
+    label.set_width(580)
+    label.align(lv.ALIGN.TOP_LEFT, 10, 10)
+    try:
+        label.set_long_mode(lv.label.LONG.WRAP)     # name differs between LVGL versions
+    except Exception:
+        pass
+
 class Application:
     def __init__(self):
         self.display, self.touch, self.handler = start_board()
-        self.gui = GUI(KARLSKRONA_JSON)
+        self.gui = GUI()
         self.connect_wifi()
         self.gui.update_status()
         log("student application ready")
@@ -35,6 +43,7 @@ class Application:
 try:
     app = Application()
 except Exception as error:
-    log("FATAL: %r" % (error,))
+    # log("FATAL: %r" % (error,))
     sys.print_exception(error)
-    raise
+    show_error("FAILED: %r" % (error,))
+    # raise
