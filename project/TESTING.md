@@ -1,7 +1,6 @@
 Types of testing used:
 We have only used manual testing for this project as we are all more familiar with manual rather than automatic.
-### Unit Testing (testar specifika funktioner)
-Varje funktion för sig
+### Unit Testing (Testing each specific function)
 
 # settings.py
     Used load() with and without settings.json file to make sure it only generate a new one when needed and in the right format, a corrupt json file was also used making sure
@@ -21,19 +20,18 @@ Varje funktion för sig
     Tested the departures() function by iterating through each departure and extracted the desired values from raw data provided through the load_data() into a list called relevant_departure_data. The list was then printed into a terminal where we double checked it with the raw data.
 
 
-### Integration Testing 
+### Integration Testing (Fileopening)
 
 # Karlskrona.json:
+    
     Before integrating the opening of karlskrona.json into the gui file we tested if we could open it in the travel_fetcher.py file.
-    We found a bug when implementing the all stops in karlskrona.json in the GUI.
+    We found a bug when implementing all data from karlskrona.json in the GUI.
     Python and Micropython parses file paths for opening files differently, which raises an error when compiling which we promptly fixed.
 # settings.py and config.py:
     When testing settings.py we printed the constants from config.py to a terminal making sure the constants were the same
 
 
-### System Testing
-
-
+### System Testing (Hardware/Software GUI)
 
 ## Manual testing table
 |:----------------------------------------------------:|:----------------------------------------------------------------------:|:------:|
