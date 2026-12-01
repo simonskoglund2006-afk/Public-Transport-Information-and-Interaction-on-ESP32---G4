@@ -5,7 +5,7 @@ import socket
 import network
 
 class TravelFetcher:
-    '''This class contains fuctions used to fetch travel data from trafiklabb for a specific stop'''
+    """This class contains fuctions used to fetch travel data from trafiklabb for a specific stop"""
     def __init__(self):
         self.key = API_KEY
 
@@ -28,7 +28,7 @@ class TravelFetcher:
     #         return False
 
     def load_data(self, id, m):
-        '''This function takes an id that it uses to fetch stop data from the trafiklabb stop lookup api'''
+        """This function takes an id that it uses to fetch stop data from the trafiklabb stop lookup api"""
         if m == "d":
             mode = "departures"
         elif m == "a":
@@ -45,10 +45,10 @@ class TravelFetcher:
         return data
 
     def departures(self, stop_id:str): 
-        '''Returns relevant departure data for a stop with the use of a provided stop id from trafiklabb'''
+        """Returns relevant departure data for a stop with the use of a provided stop id from trafiklabb"""
         relevant_departure_data = []
         departure_data = self.load_data(stop_id, "d")
-        for inde in departure_data["departures"][:5]:
+        for inde in departure_data["departures"]:
             direction = inde["route"]["direction"]
             line = inde["route"]["designation"]
             time = inde["realtime"]
@@ -65,7 +65,7 @@ class TravelFetcher:
         return relevant_departure_data if relevant_departure_data != [] else None   # returns relevant departure data
 
     def arrivals(self, stop_id:str):
-        '''Returns relevnt arrival data for a stop with the use of a provided stop id from trafiklabb'''
+        """Returns relevant arrival data for a stop with the use of a provided stop id from trafiklabb"""
         relevant_arrival_data = []
         arrivals_data = self.load_data(stop_id, "a")
         for inde in arrivals_data["arrivals"]:

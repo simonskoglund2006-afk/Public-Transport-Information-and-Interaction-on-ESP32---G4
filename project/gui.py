@@ -7,7 +7,7 @@ from config import TRANSPORT_TYPES, KARLSKRONA_JSON, MAX_RESULTS, CHAR_MAP
 VERSION = "V3.2"
 
 class GUI:
-    'Builds and handles all screens on the display'
+    """Builds and handles all screens on the display"""
     def __init__(self):
         self.row_cells = []
         self.stop_buttons = []
@@ -22,10 +22,10 @@ class GUI:
 
         self.tf = tf.TravelFetcher()
         self.departures = []
-        self.live_status = 'Waiting'
+        self.live_status = "Waiting"
         self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)
 
-        self.last_error = ''
+        self.last_error = ""
         self.fetch = self.fetch_live
         self.themed_labels = []
         self.themed_lines = []
@@ -34,21 +34,23 @@ class GUI:
         self.third_screen()
         
     def themed_color(self, dark:bool=True):
+        """Used to set the color of text and backgrounds"""
         return lv.color_hex(0xFFFFFF) if self.dark == dark else lv.color_hex(0x000000)
 
     def themed(self, label):
-        'Gives a label the current text colour and remembers it for the dark mode button'
+        """Gives a label the current text colour and remembers it for the dark mode button"""
         label.set_style_text_color(self.themed_color(), 0)
         self.themed_labels.append(label)
     
     def make_label(self, 
         parent = None, 
-        text: str = '', 
+        text: str = "", 
         align: tuple = (lv.ALIGN.CENTER, 0, 0),
         font: tuple = (lv.font_montserrat_28, 0),
         themed: bool = True,
         color = None
     ):
+        """Builds and returns a label"""
         label = lv.label(parent)
         label.set_text(text)
         label.set_style_text_font(*font)
@@ -69,9 +71,7 @@ class GUI:
         lbl_font=(lv.font_montserrat_28,0),
         themed=False
     ):
-        """
-        Creates a button
-        """    
+        """Builds and returns a button"""    
         btn = lv.button(parent)
         btn.set_size(*size)
         btn.align(*btn_align)
@@ -82,7 +82,7 @@ class GUI:
         return btn
 
     def make_divider(self, parent, y_offset, width=560):
-        'Draws a thin horizontal line'
+        """Draws a thin horizontal line"""
         line = lv.obj(parent)
         line.set_size(width, 2)
         line.set_style_bg_color(self.themed_color(), 0)
@@ -95,7 +95,7 @@ class GUI:
         return line
 
     def add_cell(self, text, x, y, color=None, track=False):                                # replace with make_label
-        'Adds one text cell to the departure screen (color=None follows dark/light mode)'
+        """Adds one text cell to the departure screen (color=None follows dark/light mode)"""
         cell = lv.label(self.tile2)                                             
         cell.set_text(text)
         cell.set_style_text_font(lv.font_montserrat_28, 0)
@@ -110,7 +110,7 @@ class GUI:
             self.row_cells.append(cell)
 
     def add_setting_icon(self):
-        'Adding a setting icon'
+        """Adding a setting icon"""
         self.settings_btn = self.make_button(
             parent=self.tile2,
             event=self.on_settings_clicked,
@@ -128,16 +128,16 @@ class GUI:
         gear.set_style_transform_scale(380, 0)
     
     def drop_down(self):
-        'Creating drop down'
+        """Creating drop down"""
         heading = self.make_label(
             parent=self.tile3,
-            text='Transport type',
+            text="Transport type",
             align=(lv.ALIGN.TOP_LEFT, 390, 45),
             themed=True,
             font=(lv.font_montserrat_20, 0)
         )
         self.type_dropdown = lv.dropdown(self.tile3)
-        self.type_dropdown.set_options('\n'.join(TRANSPORT_TYPES))
+        self.type_dropdown.set_options("\n".join(TRANSPORT_TYPES))
         self.type_dropdown.set_selected(self.selected_type)
         self.type_dropdown.set_width(190)
         self.type_dropdown.align(lv.ALIGN.TOP_LEFT, 390, 77)
@@ -145,17 +145,17 @@ class GUI:
             self.on_type_changed, lv.EVENT.VALUE_CHANGED, None)
 
     def on_type_changed(self, _event):
-        'Remembers the transport type picked in the dropdown'
+        """Remembers the transport type picked in the dropdown"""
         self.selected_type = self.type_dropdown.get_selected()
         self.draw_rows()
 
     def save_button(self):
-        'Creating save button'   
+        """Creating save button"""
         save = self.make_button(
             parent=self.tile3,
             event=self.saving_settings,
             size=(190, 50),
-            text='Save default',
+            text="Save default",
             btn_align=(lv.ALIGN.TOP_LEFT, 390, 330)
         )
         self.status_label = self.make_label(
@@ -165,16 +165,16 @@ class GUI:
         )
 
     def saving_settings(self, _event):
-        'Saving current settings'
+        """Saving current settings"""
         success = settings.save({
             "selected_stop": self.selected_stop,
             "transport_mode": TRANSPORT_TYPES[self.selected_type],
             "dark_mode": self.dark,
         })
-        self.status_label.set_text('Saved' if success else 'Save failed')
+        self.status_label.set_text("Saved" if success else "Save failed")
 
     def reset_settings(self):
-        'Resetting settings back to default'
+        """Resetting settings back to default"""
         d = settings.load()
         self.selected_stop = d["selected_stop"]
         self.selected_type = TRANSPORT_TYPES.index(d["transport_mode"])
@@ -183,31 +183,31 @@ class GUI:
         if d["dark_mode"] != self.dark:
             self.on_dark_mode_clicked(None)
 
-        self.search_box.set_text('')
+        self.search_box.set_text("")
         others = [n for n in self.stops if n != self.selected_stop]
         self.show_stops([self.selected_stop] + others)
         
         self.departures=[]
         self.refresh_departures()
 
-        self.status_label.set_text('Restored')
+        self.status_label.set_text("Restored")
 
     def build_restore_button(self):
-        'Adds a button that restore the saved dafault settings'
+        """Adds a button that restore the saved dafault settings"""
         restore = self.make_button(
             parent=self.tile3,
             event=self.on_restore_clicked,
-            text='Restore',
+            text="Restore",
             size=(190, 50),
             btn_align=(lv.ALIGN.TOP_LEFT, 390, 270)
         )
 
     def on_restore_clicked(self, _event):
-        'Runs the restore when the button is tapped'
+        """Runs the restore when the button is tapped"""
         self.reset_settings()
 
     def build_dark_mode_button(self):
-        'Adds a button on the settings screen that switches between dark and light mode'
+        """Adds a button on the settings screen that switches between dark and light mode"""
         button = self.make_button(
             parent=self.tile3,
             event=self.on_dark_mode_clicked,
@@ -216,12 +216,12 @@ class GUI:
         )
         self.dark_mode_label = self.make_label(
             parent=button,
-            text='Dark mode',
+            text="Dark mode",
             themed=False
         )
 
     def on_dark_mode_clicked(self, _event):
-        'Flips between black background/white text and white background/black text'
+        """Flips between black background/white text and white background/black text"""
         self.dark = not self.dark
         background = self.themed_color(False)
         text_color = self.themed_color()
@@ -233,15 +233,15 @@ class GUI:
         for line in self.themed_lines:
             line.set_style_bg_color(text_color, 0)
 
-        self.dark_mode_label.set_text('Light mode' if self.dark else 'Dark mode')
+        self.dark_mode_label.set_text("Light mode" if self.dark else "Dark mode")
         self.draw_rows()
 
     def on_settings_clicked(self, _event):
-        'Slides to the settings screen'
+        """Slides to the settings screen"""
         self.tileview.set_tile(self.tile3, True)
 
     def draw_rows(self):
-        'Redraws the departure rows for the selected stop and transport type'
+        """Redraws the departure rows for the selected stop and transport type"""
         for cell in self.row_cells:
             cell.delete()
         self.row_cells = []
@@ -251,14 +251,14 @@ class GUI:
         wanted = TRANSPORT_TYPES[self.selected_type]
         
         rows = [r for r in self.departures
-                if wanted == 'ALL' or wanted == r["transport_mode"]]
+                if wanted == "ALL" or wanted == r["transport_mode"]]
 
         if not rows:
-            self.add_cell('No departures', 20, 118, track=True)
+            self.add_cell("No departures", 20, 118, track=True)
         for row, departure in enumerate(rows[:5]):
             y = 118 + row * 52
             status = "Canceled" if departure["canceled"] else "On time"
-            status_color = None if status == 'On time' else 0xCC0000
+            status_color = None if status == "On time" else 0xCC0000
             
             dep_time = departure["departure_time"][-8:-3]
             line = departure["line"] or "-"
@@ -272,7 +272,7 @@ class GUI:
 
    
     def show_stops(self, matches: list):
-        'Replace the stop button on tile 3 with one button per given stop'
+        """Replace the stop button on tile 3 with one button per given stop"""
         for _name, button in self.stop_buttons:
             button.delete()
         self.stop_buttons = []
@@ -291,7 +291,7 @@ class GUI:
         self.highlight_stop()
 
     def highlight_stop(self):
-        'Colours the selcted stop green and others grey'
+        """Colours the selcted stop green and others grey"""
         for name, button in self.stop_buttons:
             colour = 0x1B5E20 if name == self.selected_stop else 0x7A869A
             button.set_style_bg_color(lv.color_hex(colour), 0)
@@ -303,25 +303,25 @@ class GUI:
         self.refresh_departures()
 
     def fetch_live(self, name):
-        'List of departure tuples for a stop name, or None if it fails'
+        """List of departure tuples for a stop name, or None if it fails"""
         try:
             return self.tf.departures(KARLSKRONA_JSON[name])
         except Exception as e:
-            print('fetch failed:', e)
+            print("fetch failed:", e)
             self.last_error = str(e)
             return None
         
     @staticmethod
     def to_ascii(text):
-        'Plain-letter version of a name, so å/ä/ö can be searched as a/a/o'
+        """Plain-letter version of a name, so å/ä/ö can be searched as a/a/o"""
         
-        return ''.join(CHAR_MAP.get(ch, ch) for ch in text)
+        return "".join(CHAR_MAP.get(ch, ch) for ch in text)
 
     def build_search(self):
-        'Adds a seach box, results list and keyboard on tile 3'
+        """Adds a seach box, results list and keyboard on tile 3"""
         self.search_box = lv.textarea(self.tile3)
         self.search_box.set_one_line(True)
-        self.search_box.set_placeholder_text('Search stops')
+        self.search_box.set_placeholder_text("Search stops")
         self.search_box.set_size(340, 46)
         self.search_box.align(lv.ALIGN.TOP_LEFT, 20, 25) ### HERE 
         self.search_box.add_event_cb(self.on_search_changed, lv.EVENT.VALUE_CHANGED, None)
@@ -337,7 +337,7 @@ class GUI:
         self.show_stops(self.stops)
 
     def on_search_changed(self, _event):
-        'Shows the stops whose name contains the typed text'
+        """Shows the stops whose name contains the typed text"""
         matches = self.nearest_match(self.stops, self.search_box.get_text())
         self.show_stops(matches)
         self.keyboard.move_foreground()
@@ -354,16 +354,16 @@ class GUI:
             q = q[:-1]
 
     def on_search_focused(self, _event):
-        'Opens the keyboard when the search box is tapped'
+        """Opens the keyboard when the search box is tapped"""
         self.keyboard.remove_flag(lv.obj.FLAG.HIDDEN)
         self.keyboard.move_foreground()                          
 
     def on_keyboard_done(self, _event):
-        'Hides the keyboard when the user taps the tick or close key'
+        """Hides the keyboard when the user taps the tick or close key"""
         self.keyboard.add_flag(lv.obj.FLAG.HIDDEN)
 
     def build_refresh(self):                                
-        'Adds the refresh button and a status line on departure screen'
+        """Adds the refresh button and a status line on departure screen"""
         self.board_status = self.make_label(
             parent=self.tile2,
             align=(lv.ALIGN.TOP_LEFT, 20, 358),
@@ -373,37 +373,37 @@ class GUI:
             parent=self.tile2,
             event=self.on_refresh_clicked,
             size=(150, 44),
-            text='Refresh',
+            text="Refresh",
             btn_align=(lv.ALIGN.BOTTOM_RIGHT, -10, -6)
         )
 
     def on_refresh_clicked(self, _event):
-        'Runs a manual refresh when the button is pressed (please dont spam the button)'
+        """Runs a manual refresh when the button is pressed (please dont spam the button)"""
         self.refresh_departures()
 
     def refresh_departures(self):
-        'Fetches fresh departures for the selected stop and redraws the board'
+        """Fetches fresh departures for the selected stop and redraws the board"""
         name = self.selected_stop
         if self.fetch is None:
             self.live_status == "Demo data"
             self.board_status.set_text("")
         else:
-            self.board_status.set_text('Loading...')
+            self.board_status.set_text("Loading...")
             lv.refr_now(None)
             rows = self.fetch_live(name)
             if rows is None:
-                self.live_status = 'Failure'
-                # self.board_status.set_text('Update failed')
-                self.board_status.set_text('Failed: ' + self.last_error[:28])
+                self.live_status = "Failure"
+                # self.board_status.set_text("Update failed")
+                self.board_status.set_text("Failed: " + self.last_error[:28])
             else:
                 self.departures = rows
-                self.live_status = 'Looking good'
-                self.board_status.set_text('')
+                self.live_status = "Looking good"
+                self.board_status.set_text("")
         self.draw_rows()
         self.update_status()
 
     def build_status(self):
-        'Adds the Wi-Fi live data status text on departure screen'
+        """Adds the Wi-Fi live data status text on departure screen"""
         self.wifi_label = self.make_label(
             parent=self.tile3,
             align=(lv.ALIGN.TOP_LEFT, 20, 350),
@@ -416,17 +416,17 @@ class GUI:
         )
 
     def update_status(self):
-        'Refreshes the Wi-Fi and live data text'
+        """Refreshes the Wi-Fi and live data text"""
         connected = network.WLAN(network.STA_IF).isconnected()
-        self.wifi_label.set_text('Wi-Fi ' + ('connected :D' if connected else 'not connected D:'))
+        self.wifi_label.set_text("Wi-Fi " + ("connected :D" if connected else "not connected D:"))
         self.live_label.set_text(self.live_status)
 
     def on_timer(self, _timer):
-        'Refreshes the departures automatically every 60 seconds'
+        """Refreshes the departures automatically every 60 seconds"""
         self.refresh_departures()
     
     def first_screen(self):                                     # replace much of this with *config 
-        'Configuration of first screen'
+        """Configuration of first screen"""
         self.tileview = lv.tileview(lv.screen_active())
         self.tileview.set_size(600, 450)
         self.tileview.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
@@ -453,33 +453,33 @@ class GUI:
         self.tile1.set_style_bg_opa(lv.OPA.COVER, 0)
 
     def second_screen(self):
-        'Configuration of second screen(departure screen)'
+        """Configuration of second screen(departure screen)"""
         self.tile2.set_style_bg_color(self.themed_color(False), 0)
         self.tile2.set_style_bg_opa(lv.OPA.COVER, 0)
 
         self.board_title = self.make_label(
             parent=self.tile2,
-            text='Departures',
+            text="Departures",
             align=(lv.ALIGN.TOP_MID, 0 , 15),
             themed=True
         )
         self.make_divider(self.tile2, 60)
 
-        self.add_cell('Time', 20, 72)
-        self.add_cell('Line', 130, 72)
-        self.add_cell('Destination', 250, 72)
-        self.add_cell('Status', 470, 72)
+        self.add_cell("Time", 20, 72)
+        self.add_cell("Line", 130, 72)
+        self.add_cell("Destination", 250, 72)
+        self.add_cell("Status", 470, 72)
         self.make_divider(self.tile2, 107)
 
         self.draw_rows()
 
         self.make_divider(self.tile2, 395)
-        self.add_cell('Data from Trafiklab.se', 20, 406)
+        self.add_cell("Data from Trafiklab.se", 20, 406)
         self.add_setting_icon()
         self.build_refresh()
 
     def third_screen(self):
-        'Configuration of third screen(settings screen)'
+        """Configuration of third screen(settings screen)"""
         self.tile3.set_style_bg_color(self.themed_color(False), 0)
         self.tile3.set_style_bg_opa(lv.OPA.COVER, 0)
         self.build_search()
