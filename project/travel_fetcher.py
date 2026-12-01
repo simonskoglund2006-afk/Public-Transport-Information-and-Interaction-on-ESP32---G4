@@ -12,18 +12,17 @@ class TravelFetcher:
     def __init__(self):
         self.key = API_KEY
 
-    def load_data(self, id, m):
+    def load_data(self, id):
         """This function takes an id that it uses to fetch
         stop data from the trafiklabb stop lookup api
         """
         url = (
-            f"https://realtime-api.trafiklab.se/v1/departures/"
-            f"{id}?key={self.key}"
+            f"https://realtime-api.trafiklab.se/v1/departures/{id}?key={self.key}"
         )
 
-        r = requests.get(url)
-        data = jsn.loads(r.text)
-        r.close()
+        res = requests.get(url)
+        data = jsn.loads(res.text)
+        res.close()
         return data
 
     def departures(self, stop_id:str):
@@ -32,6 +31,7 @@ class TravelFetcher:
         """
         relevant_departure_data = []
         departure_data = self.load_data(stop_id)
+
         for inde in departure_data["departures"]:
             direction = inde["route"]["direction"]
             line = inde["route"]["designation"]
@@ -46,7 +46,7 @@ class TravelFetcher:
                 "canceled": status
             })
             print(relevant_departure_data)
-            if relevant_departure_data != []:
-                return relevant_departure_data
-            else:
-                return None
+        if relevant_departure_data != []:
+            return relevant_departure_data
+        else:
+            return None
