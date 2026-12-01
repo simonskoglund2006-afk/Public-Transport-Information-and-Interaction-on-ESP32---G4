@@ -44,4 +44,4 @@ try:
     app = Application()
 except Exception as error:
     sys.print_exception(error)
-    show_error("FAILED: %r" % (error,))
+    show_error(f"FAILED: {repr(error)}")

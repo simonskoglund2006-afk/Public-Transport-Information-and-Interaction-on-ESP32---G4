@@ -2,7 +2,7 @@ import lvgl as lv
 import travel_fetcher as tf
 import settings
 import network
-from config import TRANSPORT_TYPES, KARLSKRONA_JSON, MAX_RESULTS
+from config import TRANSPORT_TYPES, KARLSKRONA_JSON, MAX_RESULTS, CHAR_MAP
 
 VERSION = "V3.2"
 
@@ -26,7 +26,7 @@ class GUI:
         self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)
 
         self.last_error = ''
-
+        self.fetch = self.fetch_live
         self.themed_labels = []
         self.themed_lines = []
         self.first_screen()
@@ -136,7 +136,6 @@ class GUI:
             themed=True,
             font=(lv.font_montserrat_20, 0)
         )
-
         self.type_dropdown = lv.dropdown(self.tile3)
         self.type_dropdown.set_options('\n'.join(TRANSPORT_TYPES))
         self.type_dropdown.set_selected(self.selected_type)
@@ -315,8 +314,8 @@ class GUI:
     @staticmethod
     def to_ascii(text):
         'Plain-letter version of a name, so å/ä/ö can be searched as a/a/o'
-        table = {"å": "a", "ä": "a", "ö": "o", "ø":"o", "Å": "A", "Ä": "A", "Ö": "O", "Ø": "O","Æ": "AE" }
-        return ''.join(table.get(ch, ch) for ch in text)
+        
+        return ''.join(CHAR_MAP.get(ch, ch) for ch in text)
 
     def build_search(self):
         'Adds a seach box, results list and keyboard on tile 3'
@@ -385,18 +384,21 @@ class GUI:
     def refresh_departures(self):
         'Fetches fresh departures for the selected stop and redraws the board'
         name = self.selected_stop
-        
-        self.board_status.set_text('Loading...')
-        lv.refr_now(None)
-        rows = self.fetch_live(name)
-        if rows is None:
-            self.live_status = 'Failure'
-            # self.board_status.set_text('Update failed')
-            self.board_status.set_text('Failed: ' + self.last_error[:28])
+        if self.fetch is None:
+            self.live_status == "Demo data"
+            self.board_status.set_text("")
         else:
-            self.departures = rows
-            self.live_status = 'Looking good'
-            self.board_status.set_text('')
+            self.board_status.set_text('Loading...')
+            lv.refr_now(None)
+            rows = self.fetch_live(name)
+            if rows is None:
+                self.live_status = 'Failure'
+                # self.board_status.set_text('Update failed')
+                self.board_status.set_text('Failed: ' + self.last_error[:28])
+            else:
+                self.departures = rows
+                self.live_status = 'Looking good'
+                self.board_status.set_text('')
         self.draw_rows()
         self.update_status()
 
@@ -417,7 +419,7 @@ class GUI:
         'Refreshes the Wi-Fi and live data text'
         connected = network.WLAN(network.STA_IF).isconnected()
         self.wifi_label.set_text('Wi-Fi ' + ('connected :D' if connected else 'not connected D:'))
-        self.live_label.set_text('Live data ' + self.live_status)
+        self.live_label.set_text(self.live_status)
 
     def on_timer(self, _timer):
         'Refreshes the departures automatically every 60 seconds'

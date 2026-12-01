@@ -16,7 +16,9 @@ class TravelFetcher:
         else:
             return None
         
-        data = jsn.loads(requests.get(f'https://realtime-api.trafiklab.se/v1/{mode}/{id}?key={self.key}').text)
+        r = requests.get(f'https://realtime-api.trafiklab.se/v1/{mode}/{id}?key={self.key}')
+        data = jsn.loads(r.text)
+        r.close()
         return data
 
     def departures(self, stop_id:str): 

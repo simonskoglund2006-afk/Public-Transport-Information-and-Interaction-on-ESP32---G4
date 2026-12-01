@@ -23,3 +23,9 @@ FACTORY_SETTINGS = {
     "selected_stop": "Karlskrona centralstation",
     "transport_mode": "ALL"
     }
+
+CHAR_MAP = {
+    "å": "a", "ä": "a", "ö": "o",
+    "ø":"o", "Å": "A", "Ä": "A", 
+    "Ö": "O", "Ø": "O","Æ": "AE" 
+}
