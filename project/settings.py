@@ -29,7 +29,7 @@ def save(current_settings):
         with open("settings.json", "w") as f:
             json.dump(current_settings, f)
         return True
-    except (OSError):
+    except (OSError, ValueError):
         return False
 
 
