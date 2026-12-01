@@ -32,6 +32,9 @@ We have only used manual testing for this project as we are all more familiar wi
     Python and Micropython parses file paths for opening files differently, which raises an error when compiling which we promptly fixed.
 ### settings.py and config.py:
     When testing settings.py we printed the constants from config.py to a terminal making sure the constants were the same
+### config.py, GUI.py and travel_fetcher.py
+    Tested if fetch_live() correctly list departures by utilising departures() from travel_fetcher.py and KARLSKRONA_JSON from config.py.         Function was called in terminal with different stop names and the return value was compared with a direct api call.
+    
 
 
 # System Testing (Hardware/Software GUI)
