@@ -23,7 +23,7 @@ class GUI:
         self.tf = tf.TravelFetcher()
         self.departures = []
         self.live_status = 'Waiting'
-        self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)        ### HERE
+        self.refresh_timer = lv.timer_create(self.on_timer, 60000, None)
 
         self.last_error = ''
 
@@ -33,15 +33,13 @@ class GUI:
         self.second_screen()
         self.third_screen()
         
-    def text_colour(self):                                             # combine with .themed
-        'White text in dark mode, black text in light mode'
-        return 0xFFFFFF if self.dark else 0x000000
+    def themed_color(self, dark:bool=True):
+        return lv.color_hex(0xFFFFFF) if self.dark == dark else lv.color_hex(0x000000)
 
     def themed(self, label):
         'Gives a label the current text colour and remembers it for the dark mode button'
-        label.set_style_text_color(lv.color_hex(self.text_colour()), 0)
+        label.set_style_text_color(self.themed_color(), 0)
         self.themed_labels.append(label)
-        # return label
     
     def make_label(self, 
         parent = None, 
@@ -87,7 +85,7 @@ class GUI:
         'Draws a thin horizontal line'
         line = lv.obj(parent)
         line.set_size(width, 2)
-        line.set_style_bg_color(lv.color_hex(self.text_colour()), 0)
+        line.set_style_bg_color(self.themed_color(), 0)
         self.themed_lines.append(line)
         line.set_style_bg_opa(lv.OPA.COVER, 0)
         line.set_style_border_width(0, 0)
@@ -103,7 +101,7 @@ class GUI:
         cell.set_style_text_font(lv.font_montserrat_28, 0)
         cell.align(lv.ALIGN.TOP_LEFT, x, y)
         if color is None:
-            cell.set_style_text_color(lv.color_hex(self.text_colour()), 0)
+            cell.set_style_text_color(self.themed_color(), 0)
             if not track:
                 self.themed_labels.append(cell)
         else:
@@ -193,7 +191,6 @@ class GUI:
         self.departures=[]
         self.refresh_departures()
 
-        # self.draw_rows()
         self.status_label.set_text('Restored')
 
     def build_restore_button(self):
@@ -227,15 +224,15 @@ class GUI:
     def on_dark_mode_clicked(self, _event):
         'Flips between black background/white text and white background/black text'
         self.dark = not self.dark
-        background = lv.color_hex(0x000000 if self.dark else 0xFFFFFF)
-        text = lv.color_hex(self.text_colour())
+        background = self.themed_color(False)
+        text_color = self.themed_color()
 
         for screen in (self.tileview, self.tile1, self.tile2, self.tile3):
             screen.set_style_bg_color(background, 0)
         for label in self.themed_labels:
-            label.set_style_text_color(text, 0)
+            label.set_style_text_color(text_color, 0)
         for line in self.themed_lines:
-            line.set_style_bg_color(text, 0)
+            line.set_style_bg_color(text_color, 0)
 
         self.dark_mode_label.set_text('Light mode' if self.dark else 'Dark mode')
         self.draw_rows()
@@ -431,7 +428,7 @@ class GUI:
         self.tileview = lv.tileview(lv.screen_active())
         self.tileview.set_size(600, 450)
         self.tileview.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
-        self.tileview.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
+        self.tileview.set_style_bg_color(self.themed_color(False), 0)
         self.tileview.set_style_bg_opa(lv.OPA.COVER, 0)
 
         self.tile1 = self.tileview.add_tile(0, 0, lv.DIR.RIGHT)
@@ -450,12 +447,12 @@ class GUI:
             text="Albin Persson\nDaniel Ojog\nFelix Rudiger\nLucas Jonsson\nSimon Skoglund", 
             align=(lv.ALIGN.TOP_MID, 0, 150)
         )         #Unfortunally I can not find a way to write åäö :(
-        self.tile1.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
+        self.tile1.set_style_bg_color(self.themed_color(False), 0)
         self.tile1.set_style_bg_opa(lv.OPA.COVER, 0)
 
     def second_screen(self):
         'Configuration of second screen(departure screen)'
-        self.tile2.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
+        self.tile2.set_style_bg_color(self.themed_color(False), 0)
         self.tile2.set_style_bg_opa(lv.OPA.COVER, 0)
 
         self.board_title = self.make_label(
@@ -481,7 +478,7 @@ class GUI:
 
     def third_screen(self):
         'Configuration of third screen(settings screen)'
-        self.tile3.set_style_bg_color(lv.color_hex(0xFFFFFF if not self.dark else 0x000000), 0)
+        self.tile3.set_style_bg_color(self.themed_color(False), 0)
         self.tile3.set_style_bg_opa(lv.OPA.COVER, 0)
         self.build_search()
         self.drop_down()

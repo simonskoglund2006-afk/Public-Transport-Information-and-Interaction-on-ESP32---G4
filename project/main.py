@@ -45,4 +45,3 @@ try:
 except Exception as error:
     sys.print_exception(error)
     show_error("FAILED: %r" % (error,))
-    # raise

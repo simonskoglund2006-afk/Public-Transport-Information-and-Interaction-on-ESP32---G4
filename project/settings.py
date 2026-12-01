@@ -19,7 +19,7 @@ def load():
     return settings
 
 
-def save(current_settings):                         ### needs VALUECHECKING
+def save(current_settings):
     """
         Sets current settings to default settings.
     """

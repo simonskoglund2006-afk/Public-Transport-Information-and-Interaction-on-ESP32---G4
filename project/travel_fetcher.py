@@ -53,10 +53,3 @@ class TravelFetcher:
 
     #def line_lookup(self, trip_id:str):
     #    data = jsn.loads(request.get(https://realtime-api.trafiklab.se/v1/trips/{trip_id}/{start_date}?key={self.key}))
-    
-def main():
-    df = travel_fetcher()
-    df.departures("Kungsplan")
-
-if __name__ == "__main__":
-    main()

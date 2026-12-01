@@ -3,7 +3,7 @@ try:
     with open("Karlskrona.json","r") as f:
         KARLSKRONA_JSON = json.load(f)
 except (OSError, ValueError) as e:
-    print(f"Karlskrona.json failed to load due to {e}, using fallback data")
+    print(f"Karlskrona.json failed to load due to: {e}, using fallback data")
     KARLSKRONA_JSON = {
         "Campus Grasvik": "740032188",
         "Karlskrona centralstation": "740000230",
